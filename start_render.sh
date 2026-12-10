@@ -1,8 +1,13 @@
 #!/bin/bash
-export DJANGO_SETTINGS_MODULE=admin_panel.settings
+set -e
+
+cd /app/admin_panel
+export PYTHONPATH="/app:/app/admin_panel"
+export DJANGO_SETTINGS_MODULE="admin_panel.settings.dev"
 
 python3 -m django migrate --noinput
 python3 -m django createsuperuser --noinput || true
-python3 -m django runserver 0.0.0.0:${PORT:-8000} &
-python3 -m ballsdex
+uvicorn admin_panel.asgi:application --host 0.0.0.0 --port ${PORT:-8000} &
 
+cd /app
+python3 -m ballsdex
