@@ -3,8 +3,13 @@ set -e
 
 cd /app/admin_panel
 mkdir -p staticfiles media
+
+if [ ! -f admin_panel/settings/production.py ]; then
+  cp admin_panel/settings/production.py.example admin_panel/settings/production.py
+fi
+
 export PYTHONPATH="/app:/app/admin_panel"
-export DJANGO_SETTINGS_MODULE="admin_panel.settings.dev"
+export DJANGO_SETTINGS_MODULE="admin_panel.settings.production"
 
 python3 -m django collectstatic --noinput || true
 python3 -m django migrate --noinput
