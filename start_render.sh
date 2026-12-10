@@ -4,15 +4,18 @@ set -e
 cd /app/admin_panel
 mkdir -p staticfiles media
 
-if [ ! -f admin_panel/settings/production.py ]; then
-  cp admin_panel/settings/production.example.py admin_panel/settings/production.py
-  echo "import os" >> admin_panel/settings/production.py
-  echo "SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'fallback-secret-key-12345')" >> admin_panel/settings/production.py
-  echo "ALLOWED_HOSTS = ['*']" >> admin_panel/settings/production.py
-fi
+cat << 'EOF' > /app/admin_panel/render_settings.py
+import os
+from admin_panel.settings import *
+
+DEBUG = False
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "fallback-secret-key-1234567890")
+ALLOWED_HOSTS = ["*"]
+CSRF_TRUSTED_ORIGINS = ["https://*.onrender.com"]
+EOF
 
 export PYTHONPATH="/app:/app/admin_panel"
-export DJANGO_SETTINGS_MODULE="admin_panel.settings.production"
+export DJANGO_SETTINGS_MODULE="render_settings"
 
 python3 -m django collectstatic --noinput || true
 python3 -m django migrate --noinput
